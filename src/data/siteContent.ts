@@ -38,7 +38,7 @@ export const SITE_THEMES: Record<SiteThemeId, SiteThemeDefinition> = {
   'gold-obsidian': {
     id: 'gold-obsidian',
     name: 'Gold & Obsidian',
-    subtitle: '24K gold · Royal swirling constellation & sacred Khatam motion',
+    subtitle: '24K gold · Royal swirling constellation & Mihrab arch motion',
     accent: '#D4AF37',
     accentLight: '#F5E6B3',
     accentDark: '#AA8220',

@@ -1439,21 +1439,24 @@ export function createApiApp(options: {dataDir?: string} = {}): Express {
         : localAuth?.tokenVersion || 1;
 
     const extracted = extractSessionToken(req);
+    const hasVerificationMaterial = Boolean(envPasscode || localAuth?.hash || headerIdToken);
     const claims =
-      idValid && extracted
+      idValid && extracted && hasVerificationMaterial
         ? verifyRawSessionToken(extracted.token, paths.authFile, vaultHash)
         : null;
     const authenticated =
       Boolean(claims) && claims !== null && claims.tv >= activeVersion;
 
-    if (extracted && !authenticated) {
+    if (extracted && !authenticated && hasVerificationMaterial) {
       clearSessionCookie(req, res);
     }
 
-    const passwordConfigured = Boolean(envPasscode || dbSetupComplete || localAuth?.hash);
+    const serverAuthReady = Boolean(envPasscode || localAuth?.hash);
+    const passwordConfigured = Boolean(serverAuthReady || dbSetupComplete);
 
     res.json({
       envConfigured: Boolean(envPasscode),
+      serverAuthReady,
       dbSetupComplete,
       passwordConfigured,
       needsSetup: !passwordConfigured,
@@ -1584,6 +1587,15 @@ export function createApiApp(options: {dataDir?: string} = {}): Express {
             return;
           }
           const tv = Math.max(vault.tokenVersion, localAuth?.tokenVersion || 1);
+          const nowIso = new Date().toISOString();
+          safeWriteJsonFile(paths.dataDir, paths.authFile, {
+            salt: vault.passcodeSalt,
+            hash: vault.passcodeHash,
+            tokenVersion: tv,
+            ...(envPasscode ? {envDigest: hashEnvDigest(envPasscode)} : {}),
+            createdAt: vault.createdAt || nowIso,
+            updatedAt: nowIso,
+          } satisfies StoredAuthRecord);
           const sessionToken = createSessionToken(
             paths.authFile,
             tv,
@@ -1662,8 +1674,19 @@ export function createApiApp(options: {dataDir?: string} = {}): Express {
       return;
     }
 
+    let cloudSetupComplete = false;
+    try {
+      const remoteStatus = await firestoreGet('public_meta/admin_status');
+      cloudSetupComplete = remoteStatus.exists && remoteStatus.data?.setupComplete === true;
+    } catch {
+      cloudSetupComplete = false;
+    }
+
     res.status(503).json({
-      error: 'Admin password is not configured on the server yet. Set ADMIN_PASSCODE in server environment variables.',
+      ownerVerifyRequired: cloudSetupComplete,
+      error: cloudSetupComplete
+        ? 'Google owner verification is needed on this server to access your cloud password vault, or set ADMIN_PASSCODE in server environment variables.'
+        : 'Admin password is not configured on the server yet. Set ADMIN_PASSCODE in server environment variables.',
     });
   }));
 

@@ -367,9 +367,12 @@ export function AdminPortal({
   const [sessionActive, setSessionActive] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [firebaseAuthReady, setFirebaseAuthReady] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
   const [emailConfigured, setEmailConfigured] = useState(false);
+  const [serverAuthReady, setServerAuthReady] = useState(false);
+  const [dbSetupComplete, setDbSetupComplete] = useState(false);
   const [statusLoading, setStatusLoading] = useState(true);
   const [statusError, setStatusError] = useState('');
   const [statusRetryCount, setStatusRetryCount] = useState(0);
@@ -521,6 +524,7 @@ export function AdminPortal({
   useEffect(() => {
     const unsubscribe = subscribeAdminAuthState((user) => {
       setFirebaseUser(user);
+      setFirebaseAuthReady(true);
     });
     return () => unsubscribe();
   }, []);
@@ -581,6 +585,7 @@ export function AdminPortal({
   };
 
   useEffect(() => {
+    if (!firebaseAuthReady) return;
     let cancelled = false;
     const controller = new AbortController();
     setStatusLoading(true);
@@ -607,6 +612,8 @@ export function AdminPortal({
         const {data} = await safeReadJson<{
           authenticated?: boolean;
           emailConfigured?: boolean;
+          serverAuthReady?: boolean;
+          dbSetupComplete?: boolean;
           error?: string;
         }>(res);
         return {res, data};
@@ -630,6 +637,8 @@ export function AdminPortal({
         setAuthError('');
         setStatusError('');
         setEmailConfigured(Boolean(data.emailConfigured));
+        setServerAuthReady(Boolean(data.serverAuthReady));
+        setDbSetupComplete(Boolean(data.dbSetupComplete));
         setSessionActive(Boolean(data.authenticated));
         if (!data.authenticated && token) {
           setToken(null);
@@ -653,7 +662,7 @@ export function AdminPortal({
       cancelled = true;
       controller.abort();
     };
-  }, [statusRetryCount, firebaseUser]);
+  }, [statusRetryCount, firebaseUser, firebaseAuthReady]);
 
   const refreshAdminWorkspace = async () => {
     if (!sessionActive) return;
@@ -808,19 +817,55 @@ export function AdminPortal({
     setAuthSubmitting(true);
     setAuthError('');
     try {
-      const idToken = await getOwnerIdToken();
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({passcode, ...(idToken ? {idToken} : {})}),
-      });
-      const {data} = await safeReadJson<{token?: string; authenticated?: boolean; error?: string}>(
-        res,
-      );
+      let idToken = '';
+      if (!serverAuthReady && dbSetupComplete && (!firebaseUser || !isVerifiedOwnerUser(firebaseUser))) {
+        try {
+          const ownerAuth = await signInAdminWithGoogle();
+          idToken = ownerAuth.idToken;
+        } catch (googleErr) {
+          setAuthError(mapFirebaseAuthError(googleErr));
+          return;
+        }
+      } else {
+        idToken = await getOwnerIdToken();
+      }
+
+      const sendLogin = async (tokenToUse: string) =>
+        fetch('/api/admin/login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: JSON.stringify({passcode, ...(tokenToUse ? {idToken: tokenToUse} : {})}),
+        });
+
+      let res = await sendLogin(idToken);
+      let {data} = await safeReadJson<{
+        token?: string;
+        authenticated?: boolean;
+        ownerVerifyRequired?: boolean;
+        error?: string;
+      }>(res);
+
+      if (!res.ok && data?.ownerVerifyRequired && !idToken) {
+        try {
+          const ownerAuth = await signInAdminWithGoogle();
+          idToken = ownerAuth.idToken;
+          res = await sendLogin(idToken);
+          ({data} = await safeReadJson<{
+            token?: string;
+            authenticated?: boolean;
+            ownerVerifyRequired?: boolean;
+            error?: string;
+          }>(res));
+        } catch (googleErr) {
+          setAuthError(mapFirebaseAuthError(googleErr));
+          return;
+        }
+      }
+
       if (!res.ok || (!data?.token && !data?.authenticated)) {
         setAuthError(
           data?.error ||

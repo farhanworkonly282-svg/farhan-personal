@@ -467,7 +467,7 @@ export function StartupIntro({
             />
           </motion.svg>
 
-          {/* Drawing Khatam 8-Point Star */}
+          {/* Drawing Architectural Mihrab Arch & Crescent Seal */}
           <svg
             viewBox="0 0 100 100"
             className="w-22 h-22 sm:w-24 sm:h-24 drop-shadow-[0_0_26px_rgba(var(--accent-rgb),0.5)]"
@@ -478,46 +478,38 @@ export function StartupIntro({
               r="42"
               fill="none"
               stroke="var(--accent)"
-              strokeWidth="1.2"
+              strokeWidth="1.25"
               initial={prefersReducedMotion ? false : {pathLength: 0, opacity: 0.3}}
               animate={{pathLength: 1, opacity: 0.95}}
               transition={{duration: 1.0, ease: [0.16, 1, 0.3, 1]}}
             />
-            <motion.rect
-              x="24"
-              y="24"
-              width="52"
-              height="52"
-              rx="2"
+            <motion.path
+              d="M30 70 V45 C30 33 40 24 50 18 C60 24 70 33 70 45 V70"
               fill="none"
               stroke="var(--accent)"
-              strokeWidth="1.4"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               initial={prefersReducedMotion ? false : {pathLength: 0}}
               animate={{pathLength: 1}}
               transition={{duration: 0.95, delay: 0.2, ease: [0.16, 1, 0.3, 1]}}
             />
-            <motion.rect
-              x="24"
-              y="24"
-              width="52"
-              height="52"
-              rx="2"
-              transform="rotate(45 50 50)"
+            <motion.path
+              d="M24 70 H76"
               fill="none"
               stroke="var(--accent-light)"
-              strokeWidth="1.4"
+              strokeWidth="1.35"
+              strokeLinecap="round"
               initial={prefersReducedMotion ? false : {pathLength: 0}}
               animate={{pathLength: 1}}
-              transition={{duration: 0.95, delay: 0.38, ease: [0.16, 1, 0.3, 1]}}
+              transition={{duration: 0.6, delay: 0.45, ease: [0.16, 1, 0.3, 1]}}
             />
-            <motion.circle
-              cx="50"
-              cy="50"
-              r="7.5"
+            <motion.path
+              d="M54.5 39.5 A9 9 0 1 0 58.2 55.6 A7.1 7.1 0 1 1 54.5 39.5 Z"
               fill="var(--accent)"
               initial={prefersReducedMotion ? false : {scale: 0, opacity: 0}}
               animate={{scale: 1, opacity: 1}}
-              transition={{duration: 0.45, delay: 0.78, ease: [0.16, 1, 0.3, 1]}}
+              transition={{duration: 0.5, delay: 0.72, ease: [0.16, 1, 0.3, 1]}}
             />
           </svg>
         </motion.div>

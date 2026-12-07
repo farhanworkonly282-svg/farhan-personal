@@ -3,7 +3,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
-import {createApiApp} from './api/index.ts';
+import {createApiApp} from './server/apiApp.ts';
 
 const currentModulePath =
   typeof import.meta !== 'undefined' && typeof import.meta.url === 'string'

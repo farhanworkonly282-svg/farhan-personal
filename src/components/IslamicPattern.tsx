@@ -13,42 +13,35 @@ export function IslamicPattern({className = '', opacity = 0.06}: IslamicPatternP
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern
-            id="khatam-lattice"
+            id="mihrab-lattice"
             width="96"
             height="96"
             patternUnits="userSpaceOnUse"
           >
-            {/* Subtle 8-pointed Rub el Hizb geometric lattice */}
-            <rect
-              x="24"
-              y="24"
-              width="48"
-              height="48"
+            {/* Subtle Islamic architectural arch & circular lattice */}
+            <path
+              d="M16 96 V52 C16 32 32 18 48 10 C64 18 80 32 80 52 V96"
               fill="none"
               stroke="var(--accent)"
               strokeWidth="0.75"
             />
-            <rect
-              x="24"
-              y="24"
-              width="48"
-              height="48"
+            <path
+              d="M30 96 V56 C30 42 39 32 48 26 C57 32 66 42 66 56 V96"
               fill="none"
               stroke="var(--accent)"
-              strokeWidth="0.75"
-              transform="rotate(45 48 48)"
+              strokeWidth="0.65"
             />
             <circle
               cx="48"
-              cy="48"
-              r="8"
+              cy="56"
+              r="7"
               fill="none"
               stroke="var(--accent)"
               strokeWidth="0.65"
             />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#khatam-lattice)" />
+        <rect width="100%" height="100%" fill="url(#mihrab-lattice)" />
       </svg>
     </div>
   );
@@ -63,24 +56,24 @@ export function KhatamMedallion({className = 'w-6 h-6'}: {className?: string}) {
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect
-        x="11"
-        y="11"
-        width="26"
-        height="26"
+      <circle cx="24" cy="24" r="18.5" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M15 33V22.5C15 17.2 19.2 13.5 24 10.5C28.8 13.5 33 17.2 33 22.5V33"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <rect
-        x="11"
-        y="11"
-        width="26"
-        height="26"
+      <path
+        d="M12.5 33H35.5"
         stroke="currentColor"
-        strokeWidth="1.4"
-        transform="rotate(45 24 24)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
       />
-      <circle cx="24" cy="24" r="4" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M26.5 19.2A5 5 0 1 0 28.6 28.2A3.9 3.9 0 1 1 26.5 19.2Z"
+        fill="currentColor"
+      />
     </svg>
   );
 }
